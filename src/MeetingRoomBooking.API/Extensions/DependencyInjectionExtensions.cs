@@ -1,11 +1,16 @@
 using FluentValidation;
+using MeetingRoomBooking.API.Constants;
+using MeetingRoomBooking.API.Middleware;
+using MeetingRoomBooking.API.Options;
 using MeetingRoomBooking.BLL.Constants;
+using MeetingRoomBooking.BLL.DTOs.Responses;
 using MeetingRoomBooking.BLL.Interfaces.Services;
 using MeetingRoomBooking.BLL.Services;
 using MeetingRoomBooking.DAL.Constants;
 using MeetingRoomBooking.DAL.Data;
 using MeetingRoomBooking.DAL.Interfaces;
 using MeetingRoomBooking.DAL.Repositories;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace MeetingRoomBooking.API.Extensions;
@@ -37,6 +42,53 @@ public static class DependencyInjectionExtensions
 
         services.AddScoped<IRoomService, RoomService>();
         services.AddScoped<IBookingService, BookingService>();
+
+        services.AddExceptionHandler<GlobalExceptionHandler>();
+        services.AddProblemDetails();
+
+        services.Configure<ApiBehaviorOptions>(options =>
+        {
+            options.InvalidModelStateResponseFactory = context =>
+            {
+                List<string> errors = context.ModelState.Values
+                    .SelectMany(entry => entry.Errors)
+                    .Select(error => string.IsNullOrWhiteSpace(error.ErrorMessage)
+                        ? BookingErrorMessages.ValidationFailed
+                        : error.ErrorMessage)
+                    .Distinct()
+                    .ToList();
+
+                string message = errors.Count == 1
+                    ? errors[0]
+                    : BookingErrorMessages.ValidationFailed;
+
+                ErrorResponseDto response = new(
+                    StatusCodes.Status400BadRequest,
+                    message,
+                    errors);
+
+                return new BadRequestObjectResult(response);
+            };
+        });
+
+        CorsOptions corsOptions = configuration
+            .GetSection(CorsOptions.SectionName)
+            .Get<CorsOptions>() ?? new CorsOptions();
+
+        services.Configure<CorsOptions>(configuration.GetSection(CorsOptions.SectionName));
+
+        services.AddCors(options =>
+        {
+            options.AddPolicy(ApiConstants.AllowAngularClientPolicy, policy =>
+            {
+                if (corsOptions.AllowedOrigins.Length > 0)
+                {
+                    policy.WithOrigins(corsOptions.AllowedOrigins)
+                        .AllowAnyHeader()
+                        .AllowAnyMethod();
+                }
+            });
+        });
 
         return services;
     }

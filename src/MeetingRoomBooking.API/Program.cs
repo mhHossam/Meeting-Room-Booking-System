@@ -11,16 +11,20 @@ var app = builder.Build();
 
 await app.InitializeDatabaseAsync();
 
-if (app.Environment.IsDevelopment())
+app.UseExceptionHandler();
+
+app.MapOpenApi();
+app.UseSwaggerUI(options =>
 {
-    app.MapOpenApi();
-    app.UseSwaggerUI(options =>
-    {
-        options.SwaggerEndpoint(ApiConstants.OpenApiDocumentRoute, ApiConstants.OpenApiTitle);
-    });
+    options.SwaggerEndpoint(ApiConstants.OpenApiDocumentRoute, ApiConstants.OpenApiTitle);
+});
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
 }
 
-app.UseHttpsRedirection();
+app.UseCors(ApiConstants.AllowAngularClientPolicy);
 app.UseAuthorization();
 app.MapControllers();
 
