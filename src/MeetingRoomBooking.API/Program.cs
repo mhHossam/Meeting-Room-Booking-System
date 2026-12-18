@@ -1,16 +1,15 @@
 using MeetingRoomBooking.API.Constants;
-using MeetingRoomBooking.BLL;
-using MeetingRoomBooking.DAL;
+using MeetingRoomBooking.API.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
-
-builder.Services.AddBusinessLogicLayer();
-builder.Services.AddDataAccessLayer(builder.Configuration);
+builder.Services.AddApplicationDependencies(builder.Configuration);
 
 var app = builder.Build();
+
+await app.InitializeDatabaseAsync();
 
 if (app.Environment.IsDevelopment())
 {
