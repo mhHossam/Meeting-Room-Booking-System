@@ -1,7 +1,11 @@
 using FluentValidation;
 using MeetingRoomBooking.BLL.Constants;
+using MeetingRoomBooking.BLL.Interfaces.Services;
+using MeetingRoomBooking.BLL.Services;
 using MeetingRoomBooking.DAL.Constants;
 using MeetingRoomBooking.DAL.Data;
+using MeetingRoomBooking.DAL.Interfaces;
+using MeetingRoomBooking.DAL.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 namespace MeetingRoomBooking.API.Extensions;
@@ -24,8 +28,15 @@ public static class DependencyInjectionExtensions
         }
 
         services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
+
+        services.AddScoped<IRoomRepository, RoomRepository>();
+        services.AddScoped<IBookingRepository, BookingRepository>();
+
         services.AddSingleton(TimeProvider.System);
         services.AddValidatorsFromAssembly(typeof(BookingConstants).Assembly);
+
+        services.AddScoped<IRoomService, RoomService>();
+        services.AddScoped<IBookingService, BookingService>();
 
         return services;
     }

@@ -2,6 +2,8 @@ namespace MeetingRoomBooking.BLL.Constants;
 
 public static class BookingErrorMessages
 {
+    public const string InvalidRoomId = "A valid room identifier is required.";
+    public const string InvalidBookingDate = "A valid booking date is required.";
     public const string InvalidTimeRange = "End time must be greater than start time.";
     public const string SameDayRequired = "Booking must start and finish on the same calendar day.";
     public const string BookingInPast = "Booking cannot start in the past.";
@@ -15,4 +17,6 @@ public static class BookingErrorMessages
     public const string TitleTooLong = "Booking title cannot exceed 150 characters.";
     public const string BookedByRequired = "Booked by (name or email) is required.";
     public const string BookedByTooLong = "Booked by cannot exceed 150 characters.";
+    public const string ValidationFailed = "One or more validation errors occurred.";
+    public const string UnexpectedServerError = "An unexpected error occurred while processing the request.";
 }

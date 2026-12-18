@@ -3,8 +3,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MeetingRoomBooking.DAL.Data;
 
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public sealed class AppDbContext : DbContext
 {
+    public AppDbContext(DbContextOptions<AppDbContext> options)
+        : base(options)
+    {
+    }
+
     public DbSet<Room> Rooms => Set<Room>();
 
     public DbSet<Booking> Bookings => Set<Booking>();

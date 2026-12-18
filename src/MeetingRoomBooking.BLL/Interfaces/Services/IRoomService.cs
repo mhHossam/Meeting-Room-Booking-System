@@ -1,0 +1,13 @@
+using MeetingRoomBooking.BLL.DTOs.Requests;
+using MeetingRoomBooking.BLL.DTOs.Responses;
+
+namespace MeetingRoomBooking.BLL.Interfaces.Services;
+
+public interface IRoomService
+{
+    Task<IReadOnlyList<RoomResponseDto>> GetAllRoomsAsync(CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<BookingResponseDto>> GetRoomBookingsByDateAsync(
+        GetRoomBookingsRequestDto request,
+        CancellationToken cancellationToken = default);
+}
