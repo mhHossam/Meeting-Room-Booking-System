@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace MeetingRoomBooking.DAL.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261218204922_InitialCreate")]
+    [Migration("20261218221450_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -50,13 +50,9 @@ namespace MeetingRoomBooking.DAL.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RoomId", "StartTime", "EndTime")
-                        .HasDatabaseName("IX_Bookings_RoomId_StartTime_EndTime");
+                    b.HasIndex("RoomId");
 
-                    b.ToTable("Bookings", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_Bookings_ValidTimeRange", "\"EndTime\" > \"StartTime\"");
-                        });
+                    b.ToTable("Bookings", (string)null);
                 });
 
             modelBuilder.Entity("MeetingRoomBooking.DAL.Entities.Room", b =>
@@ -78,14 +74,7 @@ namespace MeetingRoomBooking.DAL.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Name")
-                        .IsUnique()
-                        .HasDatabaseName("IX_Rooms_Name");
-
-                    b.ToTable("Rooms", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_Rooms_Capacity_Positive", "\"Capacity\" > 0");
-                        });
+                    b.ToTable("Rooms", (string)null);
                 });
 
             modelBuilder.Entity("MeetingRoomBooking.DAL.Entities.Booking", b =>

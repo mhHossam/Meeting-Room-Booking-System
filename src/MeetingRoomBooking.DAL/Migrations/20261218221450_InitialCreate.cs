@@ -24,7 +24,6 @@ namespace MeetingRoomBooking.DAL.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Rooms", x => x.Id);
-                    table.CheckConstraint("CK_Rooms_Capacity_Positive", "\"Capacity\" > 0");
                 });
 
             migrationBuilder.CreateTable(
@@ -43,7 +42,6 @@ namespace MeetingRoomBooking.DAL.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Bookings", x => x.Id);
-                    table.CheckConstraint("CK_Bookings_ValidTimeRange", "\"EndTime\" > \"StartTime\"");
                     table.ForeignKey(
                         name: "FK_Bookings_Rooms_RoomId",
                         column: x => x.RoomId,
@@ -53,15 +51,9 @@ namespace MeetingRoomBooking.DAL.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Bookings_RoomId_StartTime_EndTime",
+                name: "IX_Bookings_RoomId",
                 table: "Bookings",
-                columns: new[] { "RoomId", "StartTime", "EndTime" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Rooms_Name",
-                table: "Rooms",
-                column: "Name",
-                unique: true);
+                column: "RoomId");
         }
 
         /// <inheritdoc />
