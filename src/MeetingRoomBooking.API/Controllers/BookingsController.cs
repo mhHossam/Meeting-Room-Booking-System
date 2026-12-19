@@ -13,7 +13,6 @@ public sealed class BookingsController : ControllerBase
 
     public BookingsController(IBookingService bookingService)
     {
-        ArgumentNullException.ThrowIfNull(bookingService);
         _bookingService = bookingService;
     }
 

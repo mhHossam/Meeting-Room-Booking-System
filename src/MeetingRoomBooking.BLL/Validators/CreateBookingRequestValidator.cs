@@ -8,8 +8,6 @@ public sealed class CreateBookingRequestValidator : AbstractValidator<CreateBook
 {
     public CreateBookingRequestValidator(TimeProvider timeProvider)
     {
-        ArgumentNullException.ThrowIfNull(timeProvider);
-
         RuleFor(request => request.RoomId)
             .GreaterThan(0)
             .WithMessage(BookingErrorMessages.InvalidRoomId);

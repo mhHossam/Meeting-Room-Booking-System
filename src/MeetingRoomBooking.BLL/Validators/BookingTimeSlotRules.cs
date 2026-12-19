@@ -10,8 +10,6 @@ public static class BookingTimeSlotRules
         DateTime endTime,
         TimeProvider timeProvider)
     {
-        ArgumentNullException.ThrowIfNull(timeProvider);
-
         DateTime officeStart = BookingTimeHelper.ToOfficeTime(startTime, timeProvider);
         DateTime officeEnd = BookingTimeHelper.ToOfficeTime(endTime, timeProvider);
 

@@ -11,7 +11,6 @@ public sealed class BookingRepository : IBookingRepository
 
     public BookingRepository(AppDbContext dbContext)
     {
-        ArgumentNullException.ThrowIfNull(dbContext);
         _dbContext = dbContext;
     }
 
@@ -55,8 +54,6 @@ public sealed class BookingRepository : IBookingRepository
 
     public async Task<Booking> AddAsync(Booking booking, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(booking);
-
         await _dbContext.Bookings.AddAsync(booking, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
@@ -65,8 +62,6 @@ public sealed class BookingRepository : IBookingRepository
 
     public async Task DeleteAsync(Booking booking, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(booking);
-
         _dbContext.Bookings.Remove(booking);
         await _dbContext.SaveChangesAsync(cancellationToken);
     }

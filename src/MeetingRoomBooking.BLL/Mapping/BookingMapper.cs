@@ -10,9 +10,6 @@ public static class BookingMapper
         TimeProvider timeProvider,
         string? roomNameOverride = null)
     {
-        ArgumentNullException.ThrowIfNull(booking);
-        ArgumentNullException.ThrowIfNull(timeProvider);
-
         string roomName = roomNameOverride ?? booking.Room?.Name ?? string.Empty;
 
         return new BookingResponseDto(

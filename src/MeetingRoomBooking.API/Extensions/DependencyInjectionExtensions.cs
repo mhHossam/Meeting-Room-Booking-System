@@ -22,8 +22,6 @@ public static class DependencyInjectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        ArgumentNullException.ThrowIfNull(configuration);
-
         string? connectionString = configuration.GetConnectionString(
             EntityConfigurationConstants.DefaultConnectionStringName);
 

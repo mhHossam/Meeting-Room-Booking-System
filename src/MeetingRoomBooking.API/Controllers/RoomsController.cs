@@ -13,7 +13,6 @@ public sealed class RoomsController : ControllerBase
 
     public RoomsController(IRoomService roomService)
     {
-        ArgumentNullException.ThrowIfNull(roomService);
         _roomService = roomService;
     }
 

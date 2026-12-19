@@ -41,8 +41,6 @@ public sealed class RoomService : IRoomService
         GetRoomBookingsRequestDto request,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(request);
-
         bool roomExists = await _roomRepository.ExistsAsync(request.RoomId, cancellationToken);
 
         if (!roomExists)

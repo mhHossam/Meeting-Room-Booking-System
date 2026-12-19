@@ -7,8 +7,6 @@ public static class RoomMapper
 {
     public static RoomResponseDto ToResponseDto(this Room room)
     {
-        ArgumentNullException.ThrowIfNull(room);
-
         return new RoomResponseDto(
             room.Id,
             room.Name,

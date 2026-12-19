@@ -4,16 +4,12 @@ public static class BookingTimeHelper
 {
     public static DateTime GetCurrentOfficeTime(TimeProvider timeProvider)
     {
-        ArgumentNullException.ThrowIfNull(timeProvider);
-
         DateTime utcNow = timeProvider.GetUtcNow().UtcDateTime;
         return TimeZoneInfo.ConvertTimeFromUtc(utcNow, timeProvider.LocalTimeZone);
     }
 
     public static DateTime ToOfficeTime(DateTime dateTime, TimeProvider timeProvider)
     {
-        ArgumentNullException.ThrowIfNull(timeProvider);
-
         return dateTime.Kind switch
         {
             DateTimeKind.Utc => DateTime.SpecifyKind(
@@ -28,8 +24,6 @@ public static class BookingTimeHelper
 
     public static DateTime ToUtcFromOfficeTime(DateTime officeTime, TimeProvider timeProvider)
     {
-        ArgumentNullException.ThrowIfNull(timeProvider);
-
         TimeZoneInfo officeTimeZone = timeProvider.LocalTimeZone;
         DateTime unspecified = DateTime.SpecifyKind(officeTime, DateTimeKind.Unspecified);
 
@@ -49,8 +43,6 @@ public static class BookingTimeHelper
 
     public static DateTime ToOfficeTimeFromUtc(DateTime utcTime, TimeProvider timeProvider)
     {
-        ArgumentNullException.ThrowIfNull(timeProvider);
-
         DateTime normalizedUtc = utcTime.Kind == DateTimeKind.Utc
             ? utcTime
             : DateTime.SpecifyKind(utcTime, DateTimeKind.Utc);
@@ -64,8 +56,6 @@ public static class BookingTimeHelper
         DateOnly date,
         TimeProvider timeProvider)
     {
-        ArgumentNullException.ThrowIfNull(timeProvider);
-
         DateTime officeDayStart = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
         DateTime officeNextDayStart = date.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
 

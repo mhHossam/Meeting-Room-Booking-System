@@ -12,9 +12,6 @@ public static class DbInitializer
         ILogger logger,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(dbContext);
-        ArgumentNullException.ThrowIfNull(logger);
-
         EnsureSqliteDirectoryExists(dbContext.Database.GetConnectionString());
 
         if (dbContext.Database.GetMigrations().Any())

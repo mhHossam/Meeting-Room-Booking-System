@@ -35,9 +35,6 @@ public sealed class BookingService : IBookingService
         CreateBookingRequestDto request,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(request);
-
-
         Room? room = await _roomRepository.GetByIdAsync(request.RoomId, cancellationToken);
 
         if (room is null)

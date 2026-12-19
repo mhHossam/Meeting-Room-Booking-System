@@ -11,7 +11,6 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
 
     public GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger)
     {
-        ArgumentNullException.ThrowIfNull(logger);
         _logger = logger;
     }
 
@@ -20,9 +19,6 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
         Exception exception,
         CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(httpContext);
-        ArgumentNullException.ThrowIfNull(exception);
-
         ErrorResponseDto errorResponse = MapException(httpContext, exception);
 
         httpContext.Response.StatusCode = errorResponse.StatusCode;

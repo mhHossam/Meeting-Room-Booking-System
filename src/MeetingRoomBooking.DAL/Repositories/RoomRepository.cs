@@ -11,7 +11,6 @@ public sealed class RoomRepository : IRoomRepository
 
     public RoomRepository(AppDbContext dbContext)
     {
-        ArgumentNullException.ThrowIfNull(dbContext);
         _dbContext = dbContext;
     }
 
