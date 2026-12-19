@@ -1,0 +1,241 @@
+<section aria-labelledby="create-booking-heading" class="row justify-content-center">
+  <div class="col-12 col-md-9 col-lg-7 col-xl-6">
+    <div class="mb-3">
+      <a
+        [routerLink]="roomId() > 0 ? ['/rooms', roomId()] : ['/rooms']"
+        [queryParams]="roomId() > 0 ? { date: selectedDate() } : null"
+        class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back to Room Schedule</span>
+      </a>
+    </div>
+
+    @if (isLoadingRoom()) {
+      <div class="card border shadow-sm">
+        <div class="card-body p-4">
+          <app-loading-spinner message="Loading room details..." />
+        </div>
+      </div>
+    } @else if (roomLoadError()) {
+      <div class="card border shadow-sm">
+        <div class="card-body p-4">
+          <div class="alert alert-danger d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-0" role="alert">
+            <span>{{ roomLoadError() }}</span>
+            <button type="button" class="btn btn-outline-danger btn-sm flex-shrink-0" (click)="loadRoom()">
+              <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Retry
+            </button>
+          </div>
+        </div>
+      </div>
+    } @else if (room(); as activeRoom) {
+      <div class="card border shadow-sm">
+        <div class="card-header bg-white py-3 px-4">
+          <h1 id="create-booking-heading" class="h5 fw-bold mb-1 d-flex align-items-center gap-2">
+            <i class="bi bi-calendar-plus text-primary" aria-hidden="true"></i>
+            <span>Create Room Booking</span>
+          </h1>
+          <p class="text-secondary small mb-0">
+            Working hours: <strong>{{ bookingRules.workingDayStart }} – {{ bookingRules.workingDayEnd }}</strong>
+            · Max duration: <strong>{{ bookingRules.maxDurationHours }} hours</strong> (back-to-back allowed).
+          </p>
+        </div>
+
+        <div class="card-body p-4">
+          @if (conflictError()) {
+            <div class="alert alert-warning border-warning d-flex align-items-start gap-2" role="alert">
+              <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0 mt-1" aria-hidden="true"></i>
+              <div>
+                <strong class="d-block">Slot Already Booked (HTTP 409)</strong>
+                <span>{{ conflictError() }}</span>
+              </div>
+            </div>
+          }
+
+          @if (validationErrors().length > 0) {
+            <div class="alert alert-danger" role="alert">
+              <div class="d-flex align-items-center gap-2 fw-semibold mb-1">
+                <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
+                <span>Unable to create booking</span>
+              </div>
+              @if (validationErrors().length === 1) {
+                <p class="mb-0 small">{{ validationErrors()[0] }}</p>
+              } @else {
+                <ul class="mb-0 ps-3 small">
+                  @for (err of validationErrors(); track err) {
+                    <li>{{ err }}</li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+
+          <form
+            [formGroup]="bookingForm"
+            (ngSubmit)="onSubmit()"
+            (input)="clearServerErrors()"
+            aria-labelledby="create-booking-heading"
+            novalidate>
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-sm-7">
+                <label for="booking-room" class="form-label fw-medium">Selected Room</label>
+                <input
+                  type="text"
+                  id="booking-room"
+                  name="selectedRoom"
+                  class="form-control bg-light text-secondary"
+                  [value]="roomDisplayLabel()"
+                  readonly />
+              </div>
+
+              <div class="col-12 col-sm-5">
+                <label for="booking-date" class="form-label fw-medium">Booking Date</label>
+                <input
+                  type="date"
+                  id="booking-date"
+                  name="selectedDate"
+                  class="form-control bg-light text-secondary"
+                  [value]="selectedDate()"
+                  readonly
+                  disabled />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="booking-title" class="form-label fw-medium">
+                Title <span class="text-danger" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="booking-title"
+                name="title"
+                class="form-control"
+                formControlName="title"
+                required
+                [maxLength]="bookingRules.maxTitleLength"
+                placeholder="e.g. Sprint Planning"
+                [class.is-invalid]="hasFieldError('title')"
+                [attr.aria-invalid]="hasFieldError('title') ? 'true' : 'false'"
+                [attr.aria-describedby]="hasFieldError('title') ? 'booking-title-error' : null" />
+              @if (hasFieldError('title')) {
+                <div id="booking-title-error" class="invalid-feedback">
+                  @if (bookingForm.controls.title.hasError('maxlength')) {
+                    Title cannot exceed {{ bookingRules.maxTitleLength }} characters.
+                  } @else {
+                    Please enter a booking title.
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="mb-3">
+              <label for="booking-booked-by" class="form-label fw-medium">
+                Booked By (Name or Email) <span class="text-danger" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="booking-booked-by"
+                name="bookedBy"
+                class="form-control"
+                formControlName="bookedBy"
+                autocomplete="name"
+                required
+                [maxLength]="bookingRules.maxBookedByLength"
+                placeholder="e.g. Mohamed Hossam or m.hossam@digitalhub.com"
+                [class.is-invalid]="hasFieldError('bookedBy')"
+                [attr.aria-invalid]="hasFieldError('bookedBy') ? 'true' : 'false'"
+                [attr.aria-describedby]="hasFieldError('bookedBy') ? 'booking-booked-by-error' : null" />
+              @if (hasFieldError('bookedBy')) {
+                <div id="booking-booked-by-error" class="invalid-feedback">
+                  @if (bookingForm.controls.bookedBy.hasError('maxlength')) {
+                    Booked by cannot exceed {{ bookingRules.maxBookedByLength }} characters.
+                  } @else {
+                    Please enter your name or email address.
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-6">
+                <label for="booking-start-time" class="form-label fw-medium">
+                  Start Time <span class="text-danger" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="time"
+                  id="booking-start-time"
+                  name="startTime"
+                  class="form-control"
+                  formControlName="startTime"
+                  required
+                  [min]="bookingRules.workingDayStart"
+                  [max]="bookingRules.workingDayEnd"
+                  [class.is-invalid]="hasFieldError('startTime') || !!timeSlotErrorMessage()"
+                  [attr.aria-invalid]="hasFieldError('startTime') || !!timeSlotErrorMessage() ? 'true' : 'false'"
+                  [attr.aria-describedby]="timeSlotErrorMessage() ? 'booking-time-slot-error' : null" />
+                @if (hasFieldError('startTime')) {
+                  <div class="invalid-feedback">Select start time.</div>
+                }
+              </div>
+
+              <div class="col-6">
+                <label for="booking-end-time" class="form-label fw-medium">
+                  End Time <span class="text-danger" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="time"
+                  id="booking-end-time"
+                  name="endTime"
+                  class="form-control"
+                  formControlName="endTime"
+                  required
+                  [min]="bookingRules.workingDayStart"
+                  [max]="bookingRules.workingDayEnd"
+                  [class.is-invalid]="hasFieldError('endTime') || !!timeSlotErrorMessage()"
+                  [attr.aria-invalid]="hasFieldError('endTime') || !!timeSlotErrorMessage() ? 'true' : 'false'"
+                  [attr.aria-describedby]="timeSlotErrorMessage() ? 'booking-time-slot-error' : null" />
+                @if (hasFieldError('endTime')) {
+                  <div class="invalid-feedback">Select end time.</div>
+                }
+              </div>
+
+              @if (timeSlotErrorMessage(); as slotError) {
+                <div id="booking-time-slot-error" class="col-12 mt-1">
+                  <div class="text-danger small d-flex align-items-center gap-1">
+                    <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+                    <span>{{ slotError }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+              <a
+                [routerLink]="['/rooms', activeRoom.id]"
+                [queryParams]="{ date: selectedDate() }"
+                class="btn btn-outline-secondary">
+                Cancel
+              </a>
+              <button
+                type="submit"
+                class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2 px-4"
+                [disabled]="isSubmitting()">
+                @if (isSubmitting()) {
+                  <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                  <span>Creating Booking...</span>
+                } @else {
+                  <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                  <span>Confirm Booking</span>
+                }
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    } @else {
+      <app-empty-state
+        icon="bi-door-closed"
+        title="Room not found"
+        description="The requested meeting room does not exist. Return to the rooms page to select a valid room." />
+    }
+  </div>
+</section>
