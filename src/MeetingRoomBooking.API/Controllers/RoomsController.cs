@@ -25,6 +25,20 @@ public sealed class RoomsController : ControllerBase
         return Ok(rooms);
     }
 
+    [HttpGet("available")]
+    [ProducesResponseType(typeof(IReadOnlyList<RoomResponseDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponseDto), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<IReadOnlyList<RoomResponseDto>>> GetAvailableRooms(
+        [FromQuery] GetAvailableRoomsRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        IReadOnlyList<RoomResponseDto> availableRooms = await _roomService.GetAvailableRoomsAsync(
+            request,
+            cancellationToken);
+
+        return Ok(availableRooms);
+    }
+
     [HttpGet("{id:int}/bookings")]
     [ProducesResponseType(typeof(IReadOnlyList<BookingResponseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponseDto), StatusCodes.Status400BadRequest)]

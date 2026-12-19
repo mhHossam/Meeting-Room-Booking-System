@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_ENDPOINTS } from '../../../core/constants/api-endpoints.constants';
 import { Booking } from '../../bookings/models/booking.model';
-import { Room } from '../models/room.model';
+import { AvailableRoomsQuery, Room } from '../models/room.model';
 
 @Injectable({ providedIn: 'root' })
 export class RoomService {
@@ -22,5 +22,14 @@ export class RoomService {
     return this._httpClient.get<readonly Booking[]>(API_ENDPOINTS.rooms.bookings(roomId), {
       params
     });
+  }
+
+  getAvailableRooms(query: AvailableRoomsQuery): Observable<readonly Room[]> {
+    const params = new HttpParams()
+      .set('startTime', query.startTime)
+      .set('endTime', query.endTime)
+      .set('minCapacity', String(query.minCapacity));
+
+    return this._httpClient.get<readonly Room[]>(API_ENDPOINTS.rooms.available, { params });
   }
 }

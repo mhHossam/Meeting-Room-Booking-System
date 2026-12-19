@@ -13,6 +13,7 @@ public static class BookingErrorMessages
     public const string RoomNotFound = "The selected room was not found.";
     public const string BookingNotFound = "The requested booking was not found.";
     public const string InvalidRoomCapacity = "The selected room must have a valid positive capacity.";
+    public const string InvalidMinCapacity = "Minimum capacity must be at least 1.";
     public const string TitleRequired = "Booking title is required.";
     public const string TitleTooLong = "Booking title cannot exceed 150 characters.";
     public const string BookedByRequired = "Booked by (name or email) is required.";

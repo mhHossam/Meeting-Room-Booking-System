@@ -1,5 +1,3 @@
-using FluentValidation;
-using FluentValidation.Results;
 using MeetingRoomBooking.BLL.Constants;
 using MeetingRoomBooking.BLL.DTOs.Requests;
 using MeetingRoomBooking.BLL.DTOs.Responses;
@@ -15,18 +13,15 @@ public sealed class RoomService : IRoomService
 {
     private readonly IRoomRepository _roomRepository;
     private readonly IBookingRepository _bookingRepository;
-    private readonly IValidator<GetRoomBookingsRequestDto> _getRoomBookingsValidator;
     private readonly TimeProvider _timeProvider;
 
     public RoomService(
         IRoomRepository roomRepository,
         IBookingRepository bookingRepository,
-        IValidator<GetRoomBookingsRequestDto> getRoomBookingsValidator,
         TimeProvider timeProvider)
     {
         _roomRepository = roomRepository;
         _bookingRepository = bookingRepository;
-        _getRoomBookingsValidator = getRoomBookingsValidator;
         _timeProvider = timeProvider;
     }
 
@@ -45,7 +40,6 @@ public sealed class RoomService : IRoomService
 
         if (!roomExists)
             throw new EntityNotFoundException(BookingErrorMessages.RoomNotFound);
-        
 
         (DateTime rangeStartUtc, DateTime rangeEndUtc) = BookingTimeHelper.GetOfficeDayUtcRange(
             request.Date,
@@ -59,6 +53,26 @@ public sealed class RoomService : IRoomService
 
         return bookings
             .Select(booking => booking.ToResponseDto(_timeProvider))
+            .ToList();
+    }
+
+    public async Task<IReadOnlyList<RoomResponseDto>> GetAvailableRoomsAsync(
+        GetAvailableRoomsRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        DateTime officeStart = BookingTimeHelper.ToOfficeTime(request.StartTime, _timeProvider);
+        DateTime officeEnd = BookingTimeHelper.ToOfficeTime(request.EndTime, _timeProvider);
+        DateTime startTimeUtc = BookingTimeHelper.ToUtcFromOfficeTime(officeStart, _timeProvider);
+        DateTime endTimeUtc = BookingTimeHelper.ToUtcFromOfficeTime(officeEnd, _timeProvider);
+
+        IReadOnlyList<Room> availableRooms = await _roomRepository.GetAvailableRoomsAsync(
+            request.MinCapacity,
+            startTimeUtc,
+            endTimeUtc,
+            cancellationToken);
+
+        return availableRooms
+            .Select(room => room.ToResponseDto())
             .ToList();
     }
 }

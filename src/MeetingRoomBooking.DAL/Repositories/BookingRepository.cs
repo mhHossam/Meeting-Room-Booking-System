@@ -44,11 +44,9 @@ public sealed class BookingRepository : IBookingRepository
         CancellationToken cancellationToken = default)
     {
         return await _dbContext.Bookings
+            .Where(booking => booking.RoomId == roomId)
             .AnyAsync(
-                booking =>
-                    booking.RoomId == roomId &&
-                    booking.StartTime < endTimeUtc &&
-                    booking.EndTime > startTimeUtc,
+                BookingOverlapExpressions.OverlapsSlot(startTimeUtc, endTimeUtc),
                 cancellationToken);
     }
 

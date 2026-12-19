@@ -4,3 +4,9 @@ export interface Room {
   readonly capacity: number;
   readonly floor: number;
 }
+
+export interface AvailableRoomsQuery {
+  readonly startTime: string;
+  readonly endTime: string;
+  readonly minCapacity: number;
+}

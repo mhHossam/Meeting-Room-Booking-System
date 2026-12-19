@@ -10,4 +10,8 @@ public interface IRoomService
     Task<IReadOnlyList<BookingResponseDto>> GetRoomBookingsByDateAsync(
         GetRoomBookingsRequestDto request,
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<RoomResponseDto>> GetAvailableRoomsAsync(
+        GetAvailableRoomsRequestDto request,
+        CancellationToken cancellationToken = default);
 }
