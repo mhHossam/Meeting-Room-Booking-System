@@ -12,6 +12,7 @@ using MeetingRoomBooking.DAL.Interfaces;
 using MeetingRoomBooking.DAL.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using SharpGrip.FluentValidation.AutoValidation.Mvc.Extensions;
 
 namespace MeetingRoomBooking.API.Extensions;
 
@@ -27,10 +28,9 @@ public static class DependencyInjectionExtensions
             EntityConfigurationConstants.DefaultConnectionStringName);
 
         if (string.IsNullOrWhiteSpace(connectionString))
-        {
             throw new InvalidOperationException(
                 $"Connection string '{EntityConfigurationConstants.DefaultConnectionStringName}' is not configured.");
-        }
+        
 
         services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
 
@@ -38,7 +38,10 @@ public static class DependencyInjectionExtensions
         services.AddScoped<IBookingRepository, BookingRepository>();
 
         services.AddSingleton(TimeProvider.System);
-        services.AddValidatorsFromAssembly(typeof(BookingConstants).Assembly);
+
+        services
+            .AddFluentValidationAutoValidation()
+            .AddValidatorsFromAssembly(typeof(BookingConstants).Assembly);
 
         services.AddScoped<IRoomService, RoomService>();
         services.AddScoped<IBookingService, BookingService>();

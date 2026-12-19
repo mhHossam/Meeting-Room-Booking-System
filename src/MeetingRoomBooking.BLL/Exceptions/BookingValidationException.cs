@@ -11,10 +11,4 @@ public sealed class BookingValidationException : Exception
     {
         Errors = [error];
     }
-
-    public BookingValidationException(IReadOnlyList<string> errors)
-        : base(errors.Count == 1 ? errors[0] : BookingErrorMessages.ValidationFailed)
-    {
-        Errors = errors;
-    }
 }

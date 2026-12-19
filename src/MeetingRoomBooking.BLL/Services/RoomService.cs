@@ -43,25 +43,11 @@ public sealed class RoomService : IRoomService
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        ValidationResult validationResult = await _getRoomBookingsValidator.ValidateAsync(
-            request,
-            cancellationToken);
-
-        if (!validationResult.IsValid)
-        {
-            List<string> errors = validationResult.Errors
-                .Select(error => error.ErrorMessage)
-                .Distinct()
-                .ToList();
-
-            throw new BookingValidationException(errors);
-        }
-
         bool roomExists = await _roomRepository.ExistsAsync(request.RoomId, cancellationToken);
+
         if (!roomExists)
-        {
             throw new EntityNotFoundException(BookingErrorMessages.RoomNotFound);
-        }
+        
 
         (DateTime rangeStartUtc, DateTime rangeEndUtc) = BookingTimeHelper.GetOfficeDayUtcRange(
             request.Date,

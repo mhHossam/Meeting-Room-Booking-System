@@ -37,30 +37,16 @@ public sealed class BookingService : IBookingService
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        ValidationResult validationResult = await _createBookingValidator.ValidateAsync(
-            request,
-            cancellationToken);
-
-        if (!validationResult.IsValid)
-        {
-            List<string> errors = validationResult.Errors
-                .Select(error => error.ErrorMessage)
-                .Distinct()
-                .ToList();
-
-            throw new BookingValidationException(errors);
-        }
 
         Room? room = await _roomRepository.GetByIdAsync(request.RoomId, cancellationToken);
+
         if (room is null)
-        {
             throw new EntityNotFoundException(BookingErrorMessages.RoomNotFound);
-        }
+        
 
         if (room.Capacity <= 0)
-        {
             throw new BookingValidationException(BookingErrorMessages.InvalidRoomCapacity);
-        }
+        
 
         DateTime officeStart = BookingTimeHelper.ToOfficeTime(request.StartTime, _timeProvider);
         DateTime officeEnd = BookingTimeHelper.ToOfficeTime(request.EndTime, _timeProvider);
@@ -74,9 +60,8 @@ public sealed class BookingService : IBookingService
             cancellationToken);
 
         if (hasOverlap)
-        {
             throw new BookingConflictException(BookingErrorMessages.BookingOverlap);
-        }
+        
 
         Booking booking = new()
         {
@@ -95,10 +80,10 @@ public sealed class BookingService : IBookingService
     public async Task CancelBookingAsync(int bookingId, CancellationToken cancellationToken = default)
     {
         Booking? booking = await _bookingRepository.GetByIdAsync(bookingId, cancellationToken);
+
         if (booking is null)
-        {
             throw new EntityNotFoundException(BookingErrorMessages.BookingNotFound);
-        }
+        
 
         await _bookingRepository.DeleteAsync(booking, cancellationToken);
     }
