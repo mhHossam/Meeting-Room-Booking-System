@@ -90,3 +90,4 @@ docker compose up --build
 - **Authentication & Authorization**: Integrate JWT / Microsoft Entra ID to derive `bookedBy` from the signed-in user and restrict cancellations to the creator or an admin.
 - **Soft Deletes & Audit Trail**: Store `IsCancelled`, `CancelledAt`, and `CancelledBy` instead of hard-deleting bookings so utilization metrics and history are preserved.
 - **Caching & Health Checks**: Cache `GET /api/rooms` with `OutputCache` and expose a `/health` endpoint for container readiness probes.
+- **API Versioning**: Introduce URL or header-based API versioning (e.g., `/api/v1/...`) using `Asp.Versioning.Http` so contract changes can evolve safely without breaking existing clients.
