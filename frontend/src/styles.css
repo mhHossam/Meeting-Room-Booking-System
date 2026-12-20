@@ -1,0 +1,26 @@
+body {
+  min-height: 100vh;
+}
+
+dialog.confirm-dialog {
+  max-width: 28rem;
+  width: calc(100% - 2rem);
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgba(15, 23, 42, 0.5);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.room-card {
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.room-card:hover {
+  border-color: var(--bs-primary) !important;
+}
