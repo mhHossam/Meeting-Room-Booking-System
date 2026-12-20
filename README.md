@@ -43,8 +43,8 @@ cd backend
 dotnet restore
 dotnet run --project src/MeetingRoomBooking.API/MeetingRoomBooking.API.csproj
 ```
-- API: `http://localhost:5240`
-- Swagger UI: `http://localhost:5240/swagger`
+- API: `https://localhost:7059` (and `http://localhost:5240`)
+- Swagger UI: `https://localhost:7059/swagger`
 - **Database**: SQLite (`meeting-room-booking.db`) is created, migrated, and seeded with 5 rooms automatically on startup—no external database server or manual scripts required.
 
 **2. Frontend (Node.js 20+ / 24 LTS required)**
